@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neal's 2027 Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#10172b;--panel:#192541;--line:#344666;--text:#f1f5ff;--muted:#aebbd4;--blue:#72aaff;--green:#64d6a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#10172b,#202c50);color:var(--text);font:16px system-ui;padding:22px}
+main{max-width:1000px;margin:auto}h1{font-size:clamp(2rem,5vw,3rem);margin:5px 0}h2{font-size:1.2rem;margin:0 0 14px}.muted,small{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:280px 1fr;gap:16px}.projects{display:grid;gap:8px}.project,button{background:#253556;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer}.project{text-align:left}.project.active{outline:2px solid var(--blue)}button:hover{border-color:var(--blue)}.bar{height:10px;background:#30405f;border-radius:20px;overflow:hidden;margin:10px 0}.fill{height:100%;background:linear-gradient(90deg,#64aaff,#a78bfa);width:0}.stats{display:flex;gap:22px;flex-wrap:wrap}.stats b{font-size:1.4rem;display:block}.task{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}input[type=checkbox]{width:19px;height:19px;accent-color:var(--green)}.task.done label{text-decoration:line-through;color:var(--muted)}textarea{width:100%;min-height:100px;background:#101a30;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{background:#30405f;border-radius:30px;padding:5px 10px;font-size:.85rem}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.primary{background:#315eaa}.note{font-size:.82rem;color:var(--muted);line-height:1.5}@media(max-width:700px){.grid{grid-template-columns:1fr}body{padding:12px}}
+</style>
+<main>
+<div class="muted">YOUR PERSONAL PROJECT DASHBOARD</div><h1>Neal's 2027 Hub 🚀</h1><p class="muted">Learn something. Make something. Enjoy the process.</p>
+<section class="panel"><div class="row"><h2>Your year, your pace.</h2><span class="pill" id="pct">0% complete</span></div><div class="bar"><div class="fill" id="allbar"></div></div><div class="stats"><div><b id="done">0</b><small>Milestones done</small></div><div><b>7</b><small>Projects to explore</small></div><div><b id="badge">🌱</b><small>Current badge</small></div></div></section>
+<div class="grid"><aside class="panel"><h2>Your projects</h2><div class="projects" id="projects"></div></aside>
+<section class="panel"><div class="row"><h2 id="title">💻 Roblox scripting</h2><span class="pill" id="count">0/4</span></div><div class="bar"><div class="fill" id="pbar"></div></div><div id="tasks"></div><h2 style="margin-top:22px">Weekly notes</h2><p class="muted">What did you try, learn or make? What next?</p><textarea id="notes" placeholder="This week I..."></textarea><div class="actions"><button class="primary" id="save">Save notes</button><span id="saved" class="muted"></span></div></section></div>
+<p class="note">Progress is saved in this browser on this device. Export a backup occasionally if you want to move it to another browser or device.</p><div class="actions"><button id="export">Export backup</button><button id="import">Import backup</button><button id="reset">Reset progress</button><input id="file" type="file" accept="application/json" hidden></div>
+</main>
+<script>
+const data=[
+["💻","Roblox scripting",["Learn variables and data types","Practice functions","Understand events","Build a small game mechanic"]],
+["✨","Roblox VFX",["Explore ParticleEmitters","Learn attachments","Create a simple visual effect","Use an effect in a project"]],
+["📖","Original comic",["Develop characters","Plan the next chapter","Sketch comic panels","Finish a comic page"]],
+["🌎","New story idea",["Develop the premise","Create the main character","Build the world","Outline the story"]],
+["🎬","Zelda comedy skits",["Explore Ship of Harkinian setup and rules","Brainstorm original skit ideas","Plan the first skit","Make the first skit"]],
+["🍳","Cooking",["Choose a simple recipe with an adult","Learn a breakfast recipe","Try making a pasta dish","Cook a meal with family"]],
+["🌿","Exercise & wellness",["Choose activities you enjoy","Make a realistic weekly routine","Try a new activity","Review how the routine feels"]]
+];
+const KEY="neals-2027-hub";let s={checks:{},notes:{},active:0};try{s={...s,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const el=id=>document.getElementById(id),completed=i=>data[i][2].filter((_,j)=>s.checks[i+"-"+j]).length;
+function save(){localStorage.setItem(KEY,JSON.stringify(s));render()}
+function render(){let total=28,done=Object.values(s.checks).filter(Boolean).length,pct=Math.round(done/total*100);
+el("done").textContent=done;el("pct").textContent=pct+"% complete";el("allbar").style.width=pct+"%";el("badge").textContent=pct===100?"🏆":pct>=50?"⭐":pct?"🚀":"🌱";
+el("projects").innerHTML=data.map((p,i)=>`<button class="project ${i===s.active?"active":""}" data-i="${i}">${p[0]} <b>${p[1]}</b><br><small>${completed(i)}/4 milestones</small></button>`).join("");
+document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{s.active=+b.dataset.i;render()});
+let p=data[s.active],n=completed(s.active);el("title").textContent=p[0]+" "+p[1];el("count").textContent=n+"/4 done";el("pbar").style.width=n/4*100+"%";
+el("tasks").innerHTML=p[2].map((t,j)=>{let id=s.active+"-"+j,c=!!s.checks[id];return `<div class="task ${c?"done":""}"><input type="checkbox" data-task="${id}" ${c?"checked":""}><label>${t}</label></div>`}).join("");
+document.querySelectorAll("[data-task]").forEach(c=>c.onchange=()=>{s.checks[c.dataset.task]=c.checked;save()});el("notes").value=s.notes[s.active]||""}
+el("save").onclick=()=>{s.notes[s.active]=el("notes").value;localStorage.setItem(KEY,JSON.stringify(s));el("saved").textContent="Saved ✓";setTimeout(()=>el("saved").textContent="",1800)};
+el("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:"application/json"}));a.href=u;a.download="neals-2027-hub-backup.json";a.click();URL.revokeObjectURL(u)};
+el("import").onclick=()=>el("file").click();el("file").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.checks)throw 0;s=x;save();alert("Backup imported!")}catch{alert("That file isn't a valid backup.")}};
+el("reset").onclick=()=>{if(confirm("Clear all saved progress and notes?")){s={checks:{},notes:{},active:0};save()}};render();
+</script>
+</body>
+</html>
